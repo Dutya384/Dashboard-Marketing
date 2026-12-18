@@ -79,13 +79,15 @@ a.btn{text-decoration:none;display:inline-block;color:#fff}
 </header>
 <div class="filters">
   <input id="q" type="search" placeholder="Cari customer, instansi, alamat…">
-  <select id="fy"></select><select id="fmo"></select><select id="fd"></select><select id="fs"></select><select id="fk"></select><button class="btn" id="rst">Reset filter</button>
+  <select id="fy"></select><select id="fmo"></select><select id="fd"></select><select id="fs"></select><select id="fk"></select><select id="fkl"></select><button class="btn" id="rst">Reset filter</button>
 </div>
 <div class="kpis" id="kpis"></div>
 <div class="grid">
   <div class="card"><h2>Sektor instansi</h2><div id="c1"></div></div>
   <div class="card"><h2>Kota / Kabupaten</h2><div id="c3"></div></div>
   <div class="card"><h2>Kecamatan</h2><div id="c4"></div></div>
+  <div class="card"><h2>Kelurahan</h2><div id="c6"></div></div>
+  <div class="card"><h2>Kebutuhan follow-up</h2><div id="c7"></div></div>
   <div class="card"><h2>Kunjungan per tanggal</h2><div id="c5"></div></div>
 </div>
 <div class="card wa-bar"><div><h2 style="margin:0">Laporan harian WhatsApp</h2><div class="sub">Rangkuman visit per hari, siap disalin atau diedit</div></div><button class="btn wab" id="wopen">📋 Lihat laporan</button></div>
@@ -113,11 +115,11 @@ a.btn{text-decoration:none;display:inline-block;color:#fff}
 const SID="10NZXM05lRy-7sFILvS1wH0-e1sfiRjKeKEYMCIx2Kro";
 // Snapshot data dari Google Sheets "Marketing AZKO" (Form Responses 1)
 let DATA=[
-{id:"V05122026213900",tgl:"2026-12-05",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Kawalu",kel:"Karsamenak",customer:"Ibu noneng",instansi:"Universitas STIA",alamat:"Jl perintis kemerdekaan",foto:"https://drive.google.com/open?id=1QlmJRiL4o0VxWOOxLrCQ6z7IUSp_I5FQ"},
-{id:"V06122026124609",tgl:"2026-12-06",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Tawang",kel:"Kahuripan",customer:"Nabil",instansi:"SMK N 2 Tasikmalaya",alamat:"JL Noenoeng tisna saputra",foto:"https://drive.google.com/open?id=1L6BxCE9oYR82sNXNfSGnxHZwLZq92cFP"}
+{id:"V05122026213900",tgl:"2026-12-05",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Kawalu",kel:"Karsamenak",customer:"Ibu noneng",instansi:"Universitas STIA",alamat:"Jl perintis kemerdekaan",fu:"ada",keb:"Lemari Arsip",alasan:"",foto:"https://drive.google.com/open?id=1QlmJRiL4o0VxWOOxLrCQ6z7IUSp_I5FQ"},
+{id:"V06122026124609",tgl:"2026-12-06",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Tawang",kel:"Kahuripan",customer:"Nabil",instansi:"SMK N 2 Tasikmalaya",alamat:"JL Noenoeng tisna saputra",fu:"tidak ada",keb:"",alasan:"Dana belum cair",foto:"https://drive.google.com/open?id=1L6BxCE9oYR82sNXNfSGnxHZwLZq92cFP"}
 ];
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const F={sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
+const F={kel:"",sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const idr=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
@@ -181,7 +183,7 @@ $("md").onclick=async()=>{
   }
 };
 // ===== Filter & render =====
-function rows(){const q=F.q.toLowerCase();return DATA.filter(d=>(!F.sektor||d.sektor===F.sektor)&&(!F.kota||d.kota===F.kota)&&(!F.kec||d.kec===F.kec)&&(!F.tgl||d.tgl===F.tgl)&&(!F.y||d.tgl.slice(0,4)===F.y)&&(!F.m||d.tgl.slice(5,7)===F.m)&&(!F.d||d.tgl.slice(8,10)===F.d)&&(!q||[d.customer,d.instansi,d.alamat,d.kel].join(" ").toLowerCase().includes(q)))}
+function rows(){const q=F.q.toLowerCase();return DATA.filter(d=>(!F.sektor||d.sektor===F.sektor)&&(!F.kota||d.kota===F.kota)&&(!F.kel||d.kel===F.kel)&&(!F.kec||d.kec===F.kec)&&(!F.tgl||d.tgl===F.tgl)&&(!F.y||d.tgl.slice(0,4)===F.y)&&(!F.m||d.tgl.slice(5,7)===F.m)&&(!F.d||d.tgl.slice(8,10)===F.d)&&(!q||[d.customer,d.instansi,d.alamat,d.kel].join(" ").toLowerCase().includes(q)))}
 function opts(id,label,k){const s=$(id);s.innerHTML=`<option value="">${label}: semua</option>`+uniq(k).map(v=>`<option${F[k]===v?" selected":""}>${esc(v)}</option>`).join("")}
 function dateOpts(){
   const ys=[...new Set(DATA.map(d=>d.tgl.slice(0,4)))].sort().reverse();
@@ -197,13 +199,13 @@ function chart(id,k,r){
   $(id).innerHTML=e.length?e.map(([n,c])=>`<div class="bar${F[k]===n?" sel":""}" data-k="${k}" data-v="${esc(n)}"><span class="n" title="${esc(n)}">${esc(k==="tgl"?fmt(n):n)}</span><span class="trk"><span class="fill" style="display:block;width:${c/mx*100}%"></span></span><span class="c">${c}</span></div>`).join(""):'<div class="empty">Tidak ada data</div>';
 }
 function render(){
-  dateOpts();opts("fs","Sektor","sektor");opts("fk","Kota/Kab","kota");
+  dateOpts();opts("fs","Sektor","sektor");opts("fk","Kota/Kab","kota");opts("fkl","Kelurahan","kel");
   const r=rows(),bl=r.filter(d=>BEL[d.id]),tot=bl.reduce((a,d)=>a+(BEL[d.id].nominal||0),0);
   $("sub").textContent=`${DATA.length} kunjungan • ${SM||"sumber: Google Sheets “Marketing AZKO”"}`;
-  $("kpis").innerHTML=[["Total kunjungan",r.length],["Kecamatan terjangkau",new Set(r.map(d=>d.kec).filter(Boolean)).size],["Visit sudah belanja",bl.length+" / "+r.length],["Total belanja",idr(tot)]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
-  chart("c1","sektor",r);chart("c3","kota",r);chart("c4","kec",r);chart("c5","tgl",r);
+  $("kpis").innerHTML=[["Total kunjungan",r.length],["Kecamatan terjangkau",new Set(r.map(d=>d.kec).filter(Boolean)).size],["Kelurahan terjangkau",new Set(r.map(d=>d.kel).filter(Boolean)).size],["Visit sudah belanja",bl.length+" / "+r.length],["Total belanja",idr(tot)]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  chart("c1","sektor",r);chart("c3","kota",r);chart("c4","kec",r);chart("c6","kel",r);chart("c7","fu",r);chart("c5","tgl",r);
   $("cnt").textContent=`(${r.length})`;
-  $("tb").innerHTML=r.length?r.map(d=>{const b=BEL[d.id];return `<tr><td>${esc(fmt(d.tgl))}</td><td>${esc(d.instansi)}</td><td>${esc(d.customer)}</td><td><span class="tag">${esc(d.sektor)}</span></td><td>${esc(d.kota)}</td><td>${esc(d.kec)}${d.kel?" / "+esc(d.kel):""}</td><td>${esc(d.alamat)}</td><td>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Lihat</a>`:""}</td><td>${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)} • Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</td></tr>`}).join(""):'<tr><td colspan="9" class="empty">Tidak ada data yang cocok.</td></tr>';
+  $("tb").innerHTML=r.length?r.map(d=>{const b=BEL[d.id];return `<tr><td>${esc(fmt(d.tgl))}</td><td>${esc(d.instansi)}</td><td>${esc(d.customer)}</td><td><span class="tag">${esc(d.sektor)}</span></td><td>${esc(d.kota)}</td><td>${esc(d.kec)}${d.kel?" / "+esc(d.kel):""}</td><td>${esc(d.alamat)}</td><td>${d.fu?`<span class="tag ${/^ada/i.test(d.fu)?"ok":"no"}">${esc(d.fu)}</span>`:""}${(d.keb||d.alasan)?`<div class="sub">${esc(d.keb||d.alasan)}</div>`:""}</td><td>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Lihat</a>`:""}</td><td>${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)} • Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</td></tr>`}).join(""):'<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>';
   wa();
 }
 // ===== Laporan WA =====
@@ -219,7 +221,7 @@ function wa(){
   t+="*Ringkasan*\n• Total visit: "+L.length+" instansi\n• Wilayah: "+(kec.join(", ")||"-")+"\n• Visit dengan belanja: "+bl.length+" | Total belanja: "+idr(tot)+"\n\n*Rincian Kunjungan*\n";
   L.slice().sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach((d,i)=>{
     const b=BEL[d.id];
-    t+=(i+1)+". *"+(d.instansi||"-")+"*"+(WD==="ALL"?" ("+fmt(d.tgl)+")":"")+"\n   Sektor: "+(d.sektor||"-")+"\n   PIC: "+(d.customer||"-")+"\n   Lokasi: "+(d.alamat||"-")+(d.kel?", Kel. "+d.kel:"")+(d.kec?", Kec. "+d.kec:"")+", "+(d.kota||"-")+"\n"+(b?"   🛒 Belanja ("+(b.tglb?fmt(b.tglb):"-")+"): "+idr(b.nominal)+" | Receipt: "+b.receipt+" | PIC Buddy: "+b.buddy+"\n":"");
+    t+=(i+1)+". *"+(d.instansi||"-")+"*"+(WD==="ALL"?" ("+fmt(d.tgl)+")":"")+"\n   Sektor: "+(d.sektor||"-")+"\n   PIC: "+(d.customer||"-")+"\n   Follow-up: "+(d.fu?d.fu+((d.keb||d.alasan)?" - "+(d.keb||d.alasan):""):"-")+"\n   Lokasi: "+(d.alamat||"-")+(d.kel?", Kel. "+d.kel:"")+(d.kec?", Kec. "+d.kec:"")+", "+(d.kota||"-")+"\n"+(b?"   🛒 Belanja ("+(b.tglb?fmt(b.tglb):"-")+"): "+idr(b.nominal)+" | Receipt: "+b.receipt+" | PIC Buddy: "+b.buddy+"\n":"");
   });
   t+="\nBukti foto canvasing/survey sudah diunggah di form.\nTerima kasih 🙏";
   if(!DIRTY)$("wt").value=t;
@@ -229,21 +231,21 @@ function fromRows(R){
   const H=R[0].map(h=>String(h).trim()),ix=n=>H.findIndex(h=>h===n);
   const first=(row,pre)=>{for(let i=0;i<H.length;i++)if(H[i].startsWith(pre)&&row[i]&&String(row[i]).trim())return String(row[i]).trim();return""};
   const g=(row,n)=>{const i=ix(n);return i>=0?String(row[i]||"").trim():""};
-  const out=R.slice(1).filter(r=>r.some(x=>x&&String(x).trim())).map(r=>{const ts=g(r,"Timestamp");return{id:"V"+ts.replace(/\D/g,""),tgl:nd(g(r,"Tanggal Kunjungan / Visit")||ts),sektor:g(r,"Jenis Sektor Instansi"),member:g(r,"Sudah Member atau belum"),kota:g(r,"Kota / Kabupaten"),kec:first(r,"Pilih Kecamatan"),kel:first(r,"Kelurahan dalam"),customer:g(r,"Nama Customer"),instansi:g(r,"Nama Instansi/perusahaan")||g(r,"Nama Intansi"),alamat:g(r,"Alamat Intansi")||g(r,"Alamat"),foto:g(r,"Foto Bukti Canvasing / Survey")}}).filter(d=>d.id&&d.id.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(d.tgl));
+  const out=R.slice(1).filter(r=>r.some(x=>x&&String(x).trim())).map(r=>{const ts=String(r[0]||"").trim();return{id:"V"+ts.replace(/\D/g,""),tgl:nd(g(r,"Tanggal Kunjungan / Visit")||ts),sektor:g(r,"Jenis Sektor Instansi"),member:g(r,"Sudah Member atau belum"),kota:g(r,"Kota / Kabupaten"),kec:first(r,"Pilih Kecamatan")||first(r,"Kecamatan di Kab"),kel:first(r,"Kelurahan dalam"),customer:g(r,"Nama Customer"),instansi:g(r,"Nama Instansi/perusahaan")||g(r,"Nama Intansi"),alamat:g(r,"Alamat Intansi")||g(r,"Alamat"),foto:g(r,"Foto Bukti Canvasing / Survey"),fu:g(r,"Adakah Kebutuhan / hal yang perlu di FU"),keb:g(r,"Kebutuhan berupa apa?"),alasan:g(r,"Jelaskan alasan tidak ada kebutuhan")}}).filter(d=>d.id&&d.id.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(d.tgl));
   if(!out.length)throw {code:"empty"};
   DATA=out;render();
 }
 async function sync(){
   SM="menyinkronkan data…";render();
-  try{fromRows(await gv("'Form Responses 1'!A1:DT1000"));SM="tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
+  try{fromRows(await gv("'Form Responses 1'!A1:EZ1000"));SM="tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
   catch(e){SM=errMsg(e)}
   try{await loadBelanja()}catch(e){}
   render();
 }
 // ===== Event =====
-$("th").innerHTML=["Tanggal","Instansi","Customer","Sektor","Kota/Kab","Kecamatan / Kelurahan","Alamat","Bukti","Belanja"].map(h=>`<th>${h}</th>`).join("");
+$("th").innerHTML=["Tanggal","Instansi","Customer","Sektor","Kota/Kab","Kecamatan / Kelurahan","Alamat","Follow-up","Bukti","Belanja"].map(h=>`<th>${h}</th>`).join("");
 const bind=(id,k)=>$(id).onchange=e=>{F[k]=e.target.value;if(k==="y"){F.m="";F.d=""}if(k==="m")F.d="";F.tgl="";render()};
-bind("fy","y");bind("fmo","m");bind("fd","d");bind("fs","sektor");bind("fk","kota");
+bind("fy","y");bind("fmo","m");bind("fd","d");bind("fs","sektor");bind("fk","kota");bind("fkl","kel");
 $("q").oninput=e=>{F.q=e.target.value;render()};
 $("rst").onclick=()=>{Object.keys(F).forEach(k=>F[k]="");$("q").value="";render()};
 document.addEventListener("click",e=>{
