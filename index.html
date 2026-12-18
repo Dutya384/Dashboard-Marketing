@@ -1,299 +1,265 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<title>Dashboard Canvasing & Survey Instansi</title>
+<meta charset="utf-8">
+<title>Dashboard Marketing AZKO</title>
+<meta name="claude:search" content="Dashboard interaktif kunjungan canvasing dan survey Marketing AZKO di wilayah Tasikmalaya. Menampilkan jumlah kunjungan, sektor instansi, kota dan kecamatan, dengan filter, pencarian, tabel, dan belanja. Mirip dashboard sales atau CRM sederhana.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--ink:#17233b;--muted:#718096;--line:#e7ecf3;--bg:#f4f7fb;--blue:#2864dc;--blue2:#eaf1ff;--green:#15966b;--greenbg:#e8f7f1;--gold:#c58a22;--goldbg:#fff5df}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#14294b,#2459a8);color:#fff;padding:28px max(22px,calc((100% - 1240px)/2)) 30px}
-.topline{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:#b9d0ff;font-weight:700}
-h1{font-size:clamp(23px,3vw,32px);margin:8px 0 7px}.sub{color:#d4e1f7;font-size:14px}.datepill{border:1px solid #ffffff44;background:#ffffff15;border-radius:30px;padding:9px 13px;font-size:12px}
-main{max-width:1240px;margin:24px auto;padding:0 22px 40px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-2px}
-.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #18345b08}
-.kpi{padding:18px 19px}.kpi-label{font-size:12px;color:var(--muted);font-weight:600}.kpi-value{font-size:29px;font-weight:750;margin:8px 0 4px;letter-spacing:-.8px}.kpi-note{font-size:11px;color:#8b97a9}
-.content-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:17px}.panel{padding:20px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}.panel h2{font-size:15px;margin:0}.hint{font-size:11px;color:var(--muted)}
-.bar-row{display:grid;grid-template-columns:105px 1fr 35px;align-items:center;gap:10px;margin:15px 0;font-size:12px}.track{height:10px;background:#edf1f7;border-radius:20px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#2864dc,#70a1ff);border-radius:20px;min-width:3px}.sector-total{font-size:12px;color:var(--muted)}
-.status-wrap{display:flex;gap:12px;align-items:center}.donut{width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--green) 0 100%,#e9eef5 100%);display:grid;place-items:center;flex:none}.donut-inner{background:#fff;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;text-align:center}.donut-inner strong{font-size:21px}.donut-inner span{font-size:9px;color:var(--muted)}
-.legend{display:grid;gap:10px;flex:1}.legend-item{display:flex;justify-content:space-between;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--green)}
-.filters{display:grid;grid-template-columns:1.5fr repeat(6,minmax(110px,1fr)) auto;gap:10px;margin:18px 0 13px}
-input,select{width:100%;border:1px solid #dfe6ef;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font-size:12px;outline:none}
-input:focus,select:focus{border-color:#7aa3f4;box-shadow:0 0 0 3px #2864dc15}
-button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:650;font-size:12px;cursor:pointer;white-space:nowrap}button:hover{filter:brightness(.95)}button.secondary{background:#eef3fb;color:#31527f}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;width:100%;min-width:950px}th{text-align:left;background:#f7f9fc;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:13px 12px}td{padding:14px 12px;border-top:1px solid var(--line);font-size:12px;vertical-align:middle}tbody tr:hover{background:#fafcff}.name{font-weight:700}.muted{color:var(--muted);font-size:11px;margin-top:4px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:10px;font-weight:700}.member{background:var(--greenbg);color:#12805c}.sector{background:var(--blue2);color:#315fc0}.link{color:var(--blue);font-weight:650;text-decoration:none}.link:hover{text-decoration:underline}.empty{text-align:center;padding:30px;color:var(--muted)}
-.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:16px}.visit{padding:17px;border:1px solid var(--line);border-radius:12px}.visit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.visit h3{font-size:14px;margin:12px 0 4px}.visit p{font-size:11px;color:var(--muted);margin:5px 0;line-height:1.5}.visit-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
-.admin-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.admin-panel{display:none;margin-top:17px}.admin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.inst-card{border:1px solid var(--line);border-radius:11px;padding:13px;cursor:pointer;background:#fff}.inst-card:hover{border-color:#8baef0;background:#f8faff}.inst-card strong{display:block;font-size:13px;margin-bottom:5px}.modal-backdrop{display:none;position:fixed;inset:0;background:#0c1b33a8;z-index:50;align-items:center;justify-content:center;padding:16px}.modal{background:#fff;border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0004}.modal h2{margin:0 0 5px;font-size:18px}.modal label{display:block;font-size:12px;font-weight:650;margin:13px 0 6px}.modal textarea{width:100%;min-height:76px;border:1px solid #dfe6ef;border-radius:9px;padding:10px;font:inherit}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.auth-note{font-size:11px;color:var(--muted);line-height:1.5}.receipt-link{font-size:12px;color:var(--blue)}
-footer{text-align:center;color:#9aa5b5;font-size:10px;margin-top:24px}
-@media(max-width:1050px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}.filters input{grid-column:span 2}.filters button{grid-column:auto}}
-@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:span 2}.filters button{grid-column:span 2}}
-@media(max-width:620px){.admin-list{grid-template-columns:1fr}}
-@media(max-width:520px){main{padding:0 13px 30px}.kpis{gap:9px}.kpi{padding:14px}.kpi-value{font-size:24px}.panel{padding:15px}.detail-grid{grid-template-columns:1fr}.datepill{display:none}}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a737d;--bd:#e3e6ea;--ac:#e72a0a;--ac2:#12a17a;--wr:#c47a00;--br:#800e03;--pu:#9b81ff;--ye:#efca1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mu:#98a1ab;--bd:#2d333b;--ac:#ff5a3c;--ac2:#3ecf9f;--wr:#f0a547;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mu:#98a1ab;--bd:#2d333b;--ac:#ff5a3c;--ac2:#3ecf9f;--wr:#f0a547;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px;background:var(--br);color:#fff;border-radius:14px;padding:14px 18px;border-bottom:5px solid var(--ye)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:60px;height:60px;border-radius:50%;display:block}
+h1{font-size:22px;margin:0;color:#fff}
+header .sub{color:#f3c9c4}
+header .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+header .btn:hover{background:rgba(255,255,255,.22);border-color:var(--ye)}
+.sub{color:var(--mu);font-size:13px}
+.wa textarea{width:100%;min-height:240px;max-height:50vh;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.wa .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.wa select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit}
+.btn.wab{background:#25d366;border-color:#25d366;color:#fff;font-weight:600}
+.btn.wab:hover{background:#1fb858}
+.btn{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--ac)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters select,.filters input{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit;min-width:140px;flex:1 1 140px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:700}
+.kpi .l{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;font-size:13px}
+.bar:hover .fill{opacity:.8}
+.bar .n{width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .trk{flex:1;background:var(--bg);border-radius:6px;height:18px;overflow:hidden}
+.bar .fill{height:100%;background:var(--ac);border-radius:6px;min-width:3px}
+.bar.sel .n{font-weight:700;color:var(--ac)}
+.bar .c{width:28px;text-align:right;color:var(--mu)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600;cursor:pointer;user-select:none}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:rgba(29,111,224,.12);color:var(--ac)}
+.tag.ok{background:rgba(18,161,122,.14);color:var(--ac2)}
+.tag.no{background:rgba(224,138,29,.15);color:var(--wr)}
+a{color:var(--ac)}
+a.btn{text-decoration:none;display:inline-block;color:#fff}
+.hbtn{display:flex;gap:8px;align-items:center;margin-left:auto}
+.brand{min-width:0}
+.mbox{max-height:90vh;overflow:auto}
+.mbox.wide{max-width:520px}
+.wa-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn.done{border-color:var(--ac2);color:var(--ac2)}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mod[hidden]{display:none}
+.mbox{width:100%;max-width:400px}
+.mbox label{display:block;font-size:13px;color:var(--mu);margin:10px 0}
+.mbox input{display:block;width:100%;margin-top:4px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit}
+.mbox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bar .fill{background:linear-gradient(90deg,var(--ac),#ff7a4c)}
+.tag{background:rgba(231,42,10,.12);color:var(--ac)}
+.empty{color:var(--mu);padding:12px 0}
+.note{color:var(--mu);font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-  <div class="topline"><div><div class="eyebrow">Sales activity • Field report</div><h1>Dashboard Canvasing & Survey</h1><div class="sub">Monitoring kunjungan instansi, prospek customer, dan status membership</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="datepill" id="connectionStatus">Menghubungkan ke Google Sheets…</div><button id="refreshData" class="secondary" type="button">↻ Refresh data</button><button id="teamMode" type="button">Mode Tim</button></div></div>
+  <div class="brand"><img alt="Logo AZKO" src="data:image/png;base64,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"><div><h1>Dashboard Marketing AZKO</h1><div class="sub" id="sub"></div></div></div>
+  <div class="hbtn"><a class="btn wab" href="https://forms.gle/BVf7YRzpA3YYm1pk6" target="_blank" rel="noopener">➕ Input Visit (GForm)</a></div>
 </header>
-<main>
-  <div class="hint" id="syncInfo" style="margin:0 0 13px 2px">Sumber data: Google Sheets · Form Responses 1</div>
-  <section class="kpis">
-    <div class="card kpi"><div class="kpi-label">Total Kunjungan</div><div class="kpi-value" id="kVisits">2</div><div class="kpi-note">Aktivitas canvasing / survey tercatat</div></div>
-    <div class="card kpi"><div class="kpi-label">Area Kunjungan</div><div class="kpi-value" id="kInstansi">0</div><div class="kpi-note">Kecamatan yang tercatat</div></div>
-    <div class="card kpi"><div class="kpi-label">Kunjungan dari Member</div><div class="kpi-value" id="kMember">0</div><div class="kpi-note" id="memberRate">Rekap agregat seluruh data</div></div>
-    <div class="card kpi"><div class="kpi-label">Jenis Sektor</div><div class="kpi-value" id="kSectors">2</div><div class="kpi-note">Kategori sektor berbeda</div></div>
-    <div class="card kpi"><div class="kpi-label">Kunjungan Berhasil Belanja</div><div class="kpi-value" id="kPurchased">0</div><div class="kpi-note" id="purchaseRate">Instansi dengan status sudah belanja</div></div>
-    <div class="card kpi"><div class="kpi-label">Total Nilai Pembelanjaan</div><div class="kpi-value" id="kPurchaseValue">Rp0</div><div class="kpi-note">Akumulasi seluruh data yang dilaporkan</div></div>
-  </section>
-
-  <section class="content-grid">
-    <div class="panel">
-      <div class="panel-head"><h2>Komposisi Kunjungan per Sektor</h2><span class="hint" id="sectorTotal">2 kunjungan</span></div>
-      <div id="sectorBars"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-head"><h2>Rekap Membership</h2><span class="hint">Agregat seluruh data · tanpa identitas</span></div>
-      <div class="status-wrap"><div class="donut" id="memberDonut"><div class="donut-inner"><div><strong id="memberPct">100%</strong><br><span>SUDAH MEMBER</span></div></div></div><div class="legend"><div class="legend-item"><span><i class="dot"></i>Sudah member</span><strong id="memberYes">2</strong></div><div class="legend-item"><span><i class="dot" style="background:#d9e0ea"></i>Belum member</span><strong id="memberNo">0</strong></div></div></div>
-    </div>
-  </section>
-
-  <section class="panel" style="margin-top:17px">
-    <div class="panel-head"><h2>Hasil Tindak Lanjut Pembelanjaan</h2><span class="hint">Rekap agregat · tanpa nama instansi/customer</span></div>
-    <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin:0 0 16px">
-      <div class="card kpi"><div class="kpi-label">Sudah Belanja</div><div class="kpi-value" id="actionPurchased">0</div><div class="kpi-note">Kunjungan yang menghasilkan transaksi</div></div>
-      <div class="card kpi"><div class="kpi-label">Belum Belanja</div><div class="kpi-value" id="actionNotPurchased">0</div><div class="kpi-note">Belum menghasilkan transaksi</div></div>
-      <div class="card kpi"><div class="kpi-label">Perlu Follow Up</div><div class="kpi-value" id="actionFollowup">0</div><div class="kpi-note">Masih perlu ditindaklanjuti</div></div>
-    </div>
-    <div class="table-wrap"><table style="min-width:780px"><thead><tr><th>Tanggal</th><th>Sektor</th><th>Kecamatan</th><th>Status tindak lanjut</th><th>Jumlah kunjungan</th><th>Jumlah transaksi</th><th>Nilai pembelanjaan</th></tr></thead><tbody id="actionTableBody"></tbody></table></div>
-    <p class="hint" style="margin:12px 2px 0">Status dan nominal diisi melalui spreadsheet. Dashboard hanya menampilkan rekap agregat.</p>
-  </section>
-
-  <section class="panel" style="margin-top:17px">
-    <div class="panel-head"><h2>Rekap Kunjungan Publik</h2><span class="hint" id="rowCount">Menampilkan data agregat</span></div>
-    <div class="filters">
-      <input id="search" placeholder="Cari sektor atau wilayah..." aria-label="Cari data">
-      <select id="dayFilter" aria-label="Filter tanggal"><option value="">Semua tanggal</option></select>
-      <select id="monthFilter" aria-label="Filter bulan"><option value="">Semua bulan</option>
-        <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
-      </select>
-      <select id="yearFilter" aria-label="Filter tahun"><option value="">Semua tahun</option></select>
-      <select id="sectorFilter"><option value="">Semua sektor</option></select>
-      <select id="districtFilter"><option value="">Semua kecamatan</option></select>
-      <button class="secondary" id="reset">Reset filter</button>
-    </div>
-    <div class="table-wrap"><table style="min-width:620px"><thead><tr><th>Tanggal kunjungan</th><th>Sektor</th><th>Kecamatan</th><th>Kota / Kabupaten</th><th>Jumlah kunjungan</th></tr></thead><tbody id="tableBody"></tbody></table></div>
-  </section>
-
-  <section class="panel" style="margin-top:17px">
-    <div class="panel-head"><h2>Ringkasan Aktivitas</h2><span class="hint">Data dikelompokkan agar tidak menampilkan identitas customer</span></div>
-    <div class="detail-grid" id="visitCards"></div>
-  </section>
-  <section class="panel admin-panel" id="adminPanel">
-    <div class="panel-head"><h2>Data Instansi & Tindak Lanjut</h2><div class="admin-tools"><span class="hint" id="teamEmail"></span><button class="secondary" id="teamLogout" type="button">Keluar</button></div></div>
-    <p class="hint">Bagian ini hanya tersedia setelah login Google dengan akun yang didaftarkan admin. Klik instansi untuk mengisi transaksi.</p><div id="googleButton" style="margin:12px 0"></div>
-    <div id="institutionList" class="admin-list"><div class="empty">Memuat data instansi…</div></div>
-  </section>
-  <footer>Dashboard Canvasing & Survey • Tampilan publik telah disamarkan dan diagregasi untuk menjaga privasi customer</footer>
-</main>
-<div class="modal-backdrop" id="purchaseModal"><div class="modal">
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2 id="modalInstitution">Tindak Lanjut Instansi</h2><div class="hint" id="modalVisitInfo"></div></div><button class="secondary" id="closeModal" type="button">Tutup</button></div>
-  <form id="purchaseForm">
-    <label for="purchaseDate">Tanggal belanja</label><input id="purchaseDate" type="date" required>
-    <label for="purchaseAmount">Nominal belanja (Rp)</label><input id="purchaseAmount" type="number" min="0" step="1" placeholder="Contoh: 250000" required>
-    <label for="purchaseReceipt">Receipt / bukti belanja</label><input id="purchaseReceipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-    <div class="auth-note">Format JPG, PNG, WEBP, atau PDF. Maksimal 3 MB. Bukti disimpan di Google Drive privat.</div>
-    <label for="purchaseNotes">Catatan (opsional)</label><textarea id="purchaseNotes" placeholder="Contoh: pembelian perlengkapan kantor"></textarea>
-    <div class="modal-actions"><button class="secondary" id="cancelPurchase" type="button">Batal</button><button id="savePurchase" type="submit">Simpan hasil belanja</button></div>
-  </form>
+<div class="filters">
+  <input id="q" type="search" placeholder="Cari customer, instansi, alamat…">
+  <select id="fy"></select><select id="fmo"></select><select id="fd"></select><select id="fs"></select><select id="fk"></select><button class="btn" id="rst">Reset filter</button>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+  <div class="card"><h2>Sektor instansi</h2><div id="c1"></div></div>
+  <div class="card"><h2>Kota / Kabupaten</h2><div id="c3"></div></div>
+  <div class="card"><h2>Kecamatan</h2><div id="c4"></div></div>
+  <div class="card"><h2>Kunjungan per tanggal</h2><div id="c5"></div></div>
+</div>
+<div class="card wa-bar"><div><h2 style="margin:0">Laporan harian WhatsApp</h2><div class="sub">Rangkuman visit per hari, siap disalin atau diedit</div></div><button class="btn wab" id="wopen">📋 Lihat laporan</button></div>
+<div class="card">
+  <h2>Daftar kunjungan <span class="sub" id="cnt"></span></h2>
+  <div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="note">Klik batang pada grafik untuk memfilter. Tombol 🛒 Belanja di kolom kanan mencatat tanggal belanja, nominal, no. receipt, dan PIC Buddy ke tab “Data Belanja” di Google Sheet. Nomor HP tidak ditampilkan demi privasi.</div>
+</div>
+</div>
+<div class="mod" id="wmod" hidden><div class="card mbox wide wa">
+<h2>Laporan harian WhatsApp</h2>
+<div class="row"><select id="wd"></select></div>
+<textarea id="wt" spellcheck="false" readonly></textarea>
+<div class="row" style="margin-top:12px"><button class="btn wab" id="wcopy">Salin</button><button class="btn" id="wedit">✏️ Edit</button><button class="btn" id="wsend">Buka WhatsApp</button><button class="btn" id="wclose">Tutup</button><span class="sub" id="wmsg"></span></div>
+</div></div>
+<div class="mod" id="mod" hidden><div class="card mbox">
+<h2>Input belanja</h2><div class="sub" id="mi"></div>
+<label>Nominal belanja (Rp)<input id="mn" inputmode="numeric" placeholder="contoh: 1500000"></label>
+<label>Tanggal belanja<input id="mt" type="date"></label>
+<label>No. receipt<input id="mr" placeholder="contoh: INV-001234"></label>
+<label>PIC Buddy<input id="mb" placeholder="nama PIC buddy"></label>
+<div class="row"><button class="btn wab" id="ms">Simpan</button><button class="btn" id="mc">Batal</button><button class="btn" id="md">Hapus</button><span class="sub" id="mm"></span></div>
 </div></div>
 <script>
-// Endpoint Apps Script akan diisi setelah deployment.
-// Endpoint hanya mengirim rekap agregat; tidak mengirim nama, nomor HP, alamat lengkap, foto, atau status member per baris.
-const API_URL = "PASTE_WEB_APP_URL_HERE";
-const GOOGLE_CLIENT_ID = "PASTE_GOOGLE_OAUTH_WEB_CLIENT_ID_HERE";
-let googleIdToken = "";
-let activeInstitution = null;
-let teamEmail = "";
-let visits = [];
-let memberSummary = {yes:0, no:0};
-let purchaseSummary = {purchased:0, notPurchased:0, followup:0, amount:0, transactions:0};
-const $ = id => document.getElementById(id);
-const clean = value => value == null ? "" : String(value).trim();
-const esc = value => clean(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-let jsonpCallbackName = null;
-
-function setConnection(message, ok=false){
-  $("connectionStatus").textContent = message;
-  $("connectionStatus").style.background = ok ? "#e8f7f1" : "#fff5df";
-  $("connectionStatus").style.color = ok ? "#12805c" : "#8a641c";
+const SID="10NZXM05lRy-7sFILvS1wH0-e1sfiRjKeKEYMCIx2Kro";
+// Snapshot data dari Google Sheets "Marketing AZKO" (Form Responses 1)
+let DATA=[
+{id:"V05122026213900",tgl:"2026-12-05",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Kawalu",kel:"Karsamenak",customer:"Ibu noneng",instansi:"Universitas STIA",alamat:"Jl perintis kemerdekaan",foto:"https://drive.google.com/open?id=1QlmJRiL4o0VxWOOxLrCQ6z7IUSp_I5FQ"},
+{id:"V06122026124609",tgl:"2026-12-06",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Tawang",kel:"Kahuripan",customer:"Nabil",instansi:"SMK N 2 Tasikmalaya",alamat:"JL Noenoeng tisna saputra",foto:"https://drive.google.com/open?id=1L6BxCE9oYR82sNXNfSGnxHZwLZq92cFP"}
+];
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const F={sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idr=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
+const fmt=t=>{const[y,m,d]=t.split("-");return d?`${d}/${m}/${y}`:t};
+const hari=t=>{const[y,m,d]=t.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})};
+const uniq=k=>[...new Set(DATA.map(d=>d[k]).filter(Boolean))].sort();
+// ===== Belanja: tersimpan di tab "Data Belanja" (Google Sheet); cadangan localStorage =====
+const BS="'Data Belanja'";
+let BEL={},BROW={},BLANK=[],LAST=1,BLOADED=false,MCP=null,SM="";
+try{BEL=JSON.parse(localStorage.getItem("azko_bel")||"{}")}catch(e){}
+function saveLocal(){try{localStorage.setItem("azko_bel",JSON.stringify(BEL))}catch(e){}}
+const nd=s=>{s=String(s||"");const m=s.match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:s.slice(0,10)};
+async function getMcp(){if(MCP)return MCP;if(!window.claude)return null;MCP=await Promise.race([claude.use("mcp"),new Promise(r=>setTimeout(()=>r(null),12000))]);return MCP}
+async function gv(range){const m=await getMcp();if(!m)throw {code:"na"};const res=await m.callTool("Google Sheets","get_values",{spreadsheetId:SID,range});let p=res&&res.payload;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){}}return (p&&p.values)||[]}
+async function uv(range,values){const m=await getMcp();if(!m)throw {code:"na"};return m.callTool("Google Sheets","update_values",{spreadsheetId:SID,range,values})}
+function errMsg(e){const c=e&&e.code;return c==="na"?"Sheet belum terhubung; menampilkan salinan data terakhir."
+  :c==="empty"?"Data form belum terbaca; menampilkan salinan terakhir."
+  :(c==="needs_reauth"||c==="server_not_connected"||c==="selection_required")?"Hubungkan konektor Google Sheets di Pengaturan > Konektor."
+  :(c==="not_in_manifest"||c==="approval_required"||c==="blocked_by_policy")?"Akses ke Google Sheets belum diizinkan."
+  :"Gagal terhubung ke Google Sheets."}
+async function loadBelanja(){
+  const V=await gv(BS+"!A1:K1000"),o={};BROW={};BLANK=[];LAST=1;
+  V.forEach((r,i)=>{if(i===0)return;const n=i+1;if(!r||!r[0]){BLANK.push(n);return}LAST=n;o[r[0]]={tglb:nd(r[6]),nominal:Number(String(r[7]||"").replace(/[^\d]/g,""))||0,receipt:String(r[8]||""),buddy:String(r[9]||"")};BROW[r[0]]=n});
+  BLANK=BLANK.filter(x=>x<LAST);BEL=o;BLOADED=true;
 }
-function loadSheetData(){
-  if (!API_URL || API_URL.includes("PASTE_WEB_APP_URL_HERE")) {
-    setConnection("Menunggu URL integrasi");
-    $("syncInfo").textContent = "Spreadsheet sumber tetap privat. Selesaikan deployment Apps Script, lalu tempel URL Web App pada konfigurasi dashboard.";
-    $("tableBody").innerHTML = '<tr><td colspan="5" class="empty">Integrasi siap dikonfigurasi. Ikuti langkah aktivasi di file panduan.</td></tr>';
-    $("visitCards").innerHTML = '<div class="empty">Data publik hanya berupa rekap tanggal, sektor, kecamatan, dan jumlah kunjungan.</div>';
-    $("sectorBars").innerHTML = '<div class="empty">Menunggu koneksi Google Sheets.</div>';
-    $("refreshData").disabled = false;
-    $("refreshData").textContent = "↻ Refresh data";
-    return;
+async function writeRow(id,o){
+  if(!BLOADED)await loadBelanja();
+  const d=DATA.find(x=>x.id===id);let row=BROW[id];
+  if(!row)row=BLANK.length?BLANK.shift():LAST+1;
+  await uv(`${BS}!A${row}:K${row}`,[[id,d.tgl,d.instansi,d.customer,d.sektor,d.kec,o.tglb,o.nominal,o.receipt,o.buddy,new Date().toLocaleString("id-ID")]]);
+  BROW[id]=row;if(row>LAST)LAST=row;
+}
+let CUR="";
+const today=()=>new Date().toLocaleDateString("en-CA");
+function openMod(id){
+  CUR=id;const d=DATA.find(x=>x.id===id),b=BEL[id]||{};
+  $("mi").textContent=(d.instansi||"-")+" • visit "+fmt(d.tgl);
+  $("mt").value=b.tglb||today();$("mn").value=b.nominal||"";$("mr").value=b.receipt||"";$("mb").value=b.buddy||"";$("mm").textContent="";$("ms").disabled=false;
+  $("md").style.display=BEL[id]?"":"none";$("mod").hidden=false;$("mn").focus();
+}
+$("mc").onclick=()=>{$("mod").hidden=true};
+$("mod").onclick=e=>{if(e.target.id==="mod")$("mod").hidden=true};
+$("ms").onclick=async()=>{
+  const n=Number(String($("mn").value).replace(/[^\d]/g,"")),r=$("mr").value.trim(),b=$("mb").value.trim(),t=$("mt").value;
+  if(!t||!n||!r||!b){$("mm").textContent="Lengkapi semua isian.";return}
+  const o={tglb:t,nominal:n,receipt:r,buddy:b};
+  $("ms").disabled=true;$("mm").textContent="Menyimpan ke Sheet…";
+  try{await writeRow(CUR,o);BEL[CUR]=o;$("mod").hidden=true}
+  catch(e){
+    if(e&&e.code==="na"){BEL[CUR]=o;saveLocal();SM="belanja tersimpan di perangkat ini saja (Sheet tidak terhubung)";$("mod").hidden=true}
+    else{$("mm").textContent=errMsg(e);$("ms").disabled=false;return}
   }
-  setConnection("Mengambil rekap aman…");
-  $("refreshData").disabled = true;
-  $("refreshData").textContent = "Memuat…";
-  const cb = "sheetDashboardCallback";
-  window[cb] = payload => {
-    try {
-      if (!payload || payload.ok !== true) throw new Error(payload?.error || "Respons API tidak valid");
-      visits = Array.isArray(payload.rows) ? payload.rows : [];
-      memberSummary = payload.memberSummary || {yes:0,no:0};
-      purchaseSummary = payload.purchaseSummary || {purchased:0,notPurchased:0,followup:0,amount:0,transactions:0};
-      fillFilters();
-      render();
-      setConnection("Terhubung · Google Sheets", true);
-      $("syncInfo").textContent = `Sumber: Marketing AZKO · Form Responses 1 · ${payload.totalVisits || 0} kunjungan · diperbarui ${new Date().toLocaleTimeString("id-ID")}`;
-    } catch (err) {
-      setConnection("Gagal membaca data");
-      $("syncInfo").textContent = "Terjadi masalah saat membaca rekap aman dari Apps Script. Periksa URL deployment dan izin akses Web App.";
-      console.error(err);
-    } finally {
-      $("refreshData").disabled = false;
-      $("refreshData").textContent = "↻ Refresh data";
-      delete window[cb];
-      const old = document.getElementById("sheetJsonp");
-      if (old) old.remove();
-    }
-  };
-  const old = document.getElementById("sheetJsonp");
-  if (old) old.remove();
-  const script = document.createElement("script");
-  script.id = "sheetJsonp";
-  script.src = API_URL + (API_URL.includes("?") ? "&" : "?") + "callback=" + cb + "&_=" + Date.now();
-  script.onerror = () => {
-    setConnection("Koneksi gagal");
-    $("syncInfo").textContent = "Apps Script tidak dapat diakses. Pastikan deployment diatur untuk siapa saja dan URL /exec benar.";
-    $("refreshData").disabled = false;
-    $("refreshData").textContent = "↻ Refresh data";
-    delete window[cb];
-    script.remove();
-  };
-  document.head.appendChild(script);
-}
-function unique(key) {
-  return [...new Set(visits.map(v => v[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
-}
-function refillSelect(id,label,values) {
-  const el=$(id), old=el.value;
-  el.innerHTML=""; el.add(new Option(label,""));
-  values.forEach(v=>el.add(new Option(v,v)));
-  if(values.includes(old)) el.value=old;
-}
-function fillFilters() {
-  refillSelect("sectorFilter","Semua sektor",unique("sector"));
-  refillSelect("districtFilter","Semua kecamatan",unique("district"));
-  refillSelect("dayFilter","Semua tanggal",[...new Set(visits.map(v=>v.date.split("/")[0]).filter(Boolean))].sort((a,b)=>Number(a)-Number(b)));
-  refillSelect("yearFilter","Semua tahun",[...new Set(visits.map(v=>v.date.split("/")[2]).filter(Boolean))].sort());
-}
-function filtered() {
-  const q=$("search").value.toLowerCase(), s=$("sectorFilter").value, d=$("districtFilter").value;
-  const day=$("dayFilter").value, month=$("monthFilter").value, year=$("yearFilter").value;
-  return visits.filter(v=>{
-    const p=(v.date||"").split("/"), vd=p[0], vm=p[1], vy=p[2];
-    return (!q||[v.sector,v.district,v.city].join(" ").toLowerCase().includes(q))
-      &&(!s||v.sector===s)&&(!d||v.district===d)
-      &&(!day||vd===day)&&(!month||vm===month)&&(!year||vy===year);
-  });
-}
-function render() {
-  const data=filtered();
-  const total=data.reduce((n,v)=>n+(Number(v.count)||0),0);
-  const yes=Number(memberSummary.yes)||0, no=Number(memberSummary.no)||0, allMembers=yes+no;
-  const bought=Number(purchaseSummary.purchased)||0, notBought=Number(purchaseSummary.notPurchased)||0, follow=Number(purchaseSummary.followup)||0;
-  const money=Number(purchaseSummary.amount)||0;
-  const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
-  const pct=allMembers?Math.round(yes/allMembers*100):0;
-  $("kVisits").textContent=total;
-  $("kInstansi").textContent=new Set(data.map(v=>v.district).filter(Boolean)).size;
-  $("kMember").textContent=yes;
-  $("memberRate").textContent="Rekap agregat seluruh data";
-  $("kSectors").textContent=new Set(data.map(v=>v.sector).filter(Boolean)).size;
-  $("kPurchased").textContent=bought;
-  $("purchaseRate").textContent=(bought+notBought+follow)?Math.round(bought/(bought+notBought+follow)*100)+"% dari status yang sudah diisi":"Status belum diisi";
-  $("kPurchaseValue").textContent=rupiah(money);
-  $("actionPurchased").textContent=bought;
-  $("actionNotPurchased").textContent=notBought;
-  $("actionFollowup").textContent=follow;
-  const statusLabel={purchased:"Sudah Belanja",notPurchased:"Belum Belanja",followup:"Perlu Follow Up",unknown:"Belum Diisi"};
-  $("actionTableBody").innerHTML=data.length?data.map(v=>{
-    const status=v.purchaseStatus||"unknown";
-    return `<tr><td>${esc(v.date)}</td><td>${esc(v.sector||"-")}</td><td>${esc(v.district||"-")}</td><td><span class="pill ${status==='purchased'?'member':'sector'}">${statusLabel[status]||"Belum Diisi"}</span></td><td>${Number(v.count)||0}</td><td>${Number(v.transactions)||0}</td><td><strong>${rupiah(Number(v.amount)||0)}</strong></td></tr>`;
-  }).join(""):'<tr><td colspan="7" class="empty">Belum ada data tindak lanjut.</td></tr>';
-  $("memberPct").textContent=pct+"%";
-  $("memberYes").textContent=yes;
-  $("memberNo").textContent=no;
-  $("sectorTotal").textContent=total+" kunjungan";
-  $("rowCount").textContent="Menampilkan "+data.length+" kelompok rekap";
-  $("memberDonut").style.background=allMembers?`conic-gradient(#15966b 0 ${pct}%, #dfe6ef ${pct}% 100%)`:"conic-gradient(#dfe6ef 0 100%)";
-  const counts={};
-  data.forEach(v=>{const k=v.sector||"Belum diisi";counts[k]=(counts[k]||0)+(Number(v.count)||0);});
-  $("sectorBars").innerHTML=Object.keys(counts).length
-    ?Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="bar-row"><span>${esc(k)}</span><div class="track"><div class="bar" style="width:${total?n/total*100:0}%"></div></div><strong>${n}</strong></div>`).join("")
-    :'<div class="empty">Tidak ada data untuk filter ini.</div>';
-  $("tableBody").innerHTML=data.length?data.map(v=>`<tr><td>${esc(v.date)}</td><td><span class="pill sector">${esc(v.sector||"-")}</span></td><td>${esc(v.district||"-")}</td><td>${esc(v.city||"-")}</td><td><strong>${Number(v.count)||0}</strong></td></tr>`).join("")
-    :'<tr><td colspan="5" class="empty">Data tidak ditemukan.</td></tr>';
-  $("visitCards").innerHTML=data.length?data.map(v=>`<article class="visit"><div class="visit-top"><span class="pill sector">${esc(v.sector||"Lainnya")}</span><span class="hint">${esc(v.date)}</span></div><h3>${esc(v.district||"Wilayah belum diisi")}</h3><p>${esc(v.city||"")}</p><p><strong>${Number(v.count)||0} kunjungan</strong> tercatat pada kelompok data ini</p></article>`).join("")
-    :'<div class="empty">Tidak ada ringkasan untuk filter ini.</div>';
-}
-
-function sendPrivateAction(payload){
-  return new Promise((resolve,reject)=>{
-    const nonce="n"+Date.now()+Math.random().toString(36).slice(2);
-    const iframe=document.createElement("iframe");iframe.name="azkoPost_"+nonce;iframe.style.display="none";
-    const form=document.createElement("form");form.method="POST";form.action=API_URL;form.target=iframe.name;form.style.display="none";
-    const input=document.createElement("input");input.name="payload";input.value=JSON.stringify({...payload,nonce});form.appendChild(input);
-    function listener(ev){if(ev.source!==iframe.contentWindow||!ev.data||ev.data.type!=="AZKO_DASHBOARD_RESULT"||ev.data.nonce!==nonce)return;window.removeEventListener("message",listener);form.remove();iframe.remove();if(ev.data.payload&&ev.data.payload.ok)resolve(ev.data.payload);else reject(new Error(ev.data.payload?.error||"Gagal memproses permintaan."));}
-    window.addEventListener("message",listener);document.body.append(iframe,form);form.submit();
-    setTimeout(()=>{window.removeEventListener("message",listener);form.remove();iframe.remove();reject(new Error("Tidak menerima respons dari server. Coba lagi."));},45000);
-  });
-}
-function initGoogleLogin(){
-  if(!GOOGLE_CLIENT_ID||GOOGLE_CLIENT_ID.includes("PASTE_")){alert("Login belum aktif: admin perlu memasukkan Google OAuth Client ID pada konfigurasi dashboard.");return;}
-  if(!window.google?.accounts?.id){alert("Layanan login Google belum termuat. Muat ulang halaman.");return;}
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async response=>{
-    googleIdToken=response.credential;
-    try{const result=await sendPrivateAction({action:"listInstitutions",idToken:googleIdToken});teamEmail=result.email;$("teamEmail").textContent=teamEmail;$("adminPanel").style.display="block";$("teamMode").textContent="Mode Tim Aktif";renderInstitutionList(result.items||[]);}
-    catch(err){googleIdToken="";alert(err.message);}
-  }});
-  $("adminPanel").style.display="block";
-  $("googleButton").innerHTML="";
-  google.accounts.id.renderButton($("googleButton"),{theme:"outline",size:"large",text:"signin_with",shape:"rectangular"});
-}
-function renderInstitutionList(items){
-  const root=$("institutionList");
-  if(!items.length){root.innerHTML='<div class="empty">Belum ada data kunjungan.</div>';return;}
-  root.innerHTML=items.map((v,i)=>`<div class="inst-card" data-index="${i}"><strong>${esc(v.institution||"Nama instansi belum diisi")}</strong><div class="muted">${esc(v.sector||"-")} · ${esc(v.visitDate)} · ${esc(v.district||"- ")}</div><div class="muted">${esc(v.address||"Alamat belum diisi")}</div><div style="margin-top:8px"><span class="pill ${v.status==='purchased'?'member':'sector'}">${v.status==='purchased'?'Sudah Belanja':v.status==='followup'?'Perlu Follow Up':v.status==='notPurchased'?'Belum Belanja':'Belum Diisi'}</span> ${v.receipt?'<span class="hint">Receipt tersimpan</span>':''}</div></div>`).join("");
-  [...root.querySelectorAll(".inst-card")].forEach(el=>el.addEventListener("click",()=>openPurchase(items[Number(el.dataset.index)])));
-}
-function openPurchase(item){activeInstitution=item;$("modalInstitution").textContent=item.institution||"Nama instansi belum diisi";$("modalVisitInfo").textContent=`Kunjungan ${item.visitDate} · ${item.sector||"-"} · ${item.address||"alamat belum diisi"}`;$("purchaseDate").value=item.purchaseDate?toIsoDate(item.purchaseDate):"";$("purchaseAmount").value=item.amount||"";$("purchaseReceipt").value="";$("purchaseNotes").value=item.notes||"";$("purchaseModal").style.display="flex";}
-function toIsoDate(s){const p=String(s).split("/");return p.length===3?`${p[2]}-${p[1].padStart(2,"0")}-${p[0].padStart(2,"0")}`:"";}
-function closePurchase(){$("purchaseModal").style.display="none";activeInstitution=null;}
-async function fileAsDataUrl(file){if(!file)return "";if(file.size>3*1024*1024)throw new Error("Ukuran receipt maksimal 3 MB.");return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error("File receipt gagal dibaca."));r.readAsDataURL(file);});}
-$("teamMode").addEventListener("click",initGoogleLogin);
-$("teamLogout").addEventListener("click",()=>{googleIdToken="";teamEmail="";$("adminPanel").style.display="none";$("teamMode").textContent="Mode Tim";if(window.google?.accounts?.id)google.accounts.id.disableAutoSelect();});
-$("closeModal").addEventListener("click",closePurchase);$("cancelPurchase").addEventListener("click",closePurchase);
-$("purchaseModal").addEventListener("click",e=>{if(e.target===$("purchaseModal"))closePurchase();});
-$("purchaseForm").addEventListener("submit",async e=>{e.preventDefault();if(!activeInstitution||!googleIdToken)return;const btn=$("savePurchase");btn.disabled=true;btn.textContent="Menyimpan…";try{const file=$("purchaseReceipt").files[0];const receiptData=await fileAsDataUrl(file);const result=await sendPrivateAction({action:"savePurchase",idToken:googleIdToken,rowNumber:activeInstitution.rowNumber,purchaseDate:$("purchaseDate").value,amount:$("purchaseAmount").value,receiptData,receiptName:file?file.name:"",notes:$("purchaseNotes").value});alert(result.message);closePurchase();const refreshed=await sendPrivateAction({action:"listInstitutions",idToken:googleIdToken});renderInstitutionList(refreshed.items||[]);loadSheetData();}catch(err){alert(err.message);}finally{btn.disabled=false;btn.textContent="Simpan hasil belanja";}});
-
-["search","dayFilter","monthFilter","yearFilter","sectorFilter","districtFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
-$("reset").addEventListener("click",()=>{
-  $("search").value="";
-  ["dayFilter","monthFilter","yearFilter","sectorFilter","districtFilter"].forEach(id=>$(id).value="");
   render();
+};
+$("md").onclick=async()=>{
+  try{
+    if(BROW[CUR]){const r=BROW[CUR];await uv(`${BS}!A${r}:K${r}`,[Array(11).fill("")]);BLANK.push(r);delete BROW[CUR]}
+    delete BEL[CUR];saveLocal();$("mod").hidden=true;render();
+  }catch(e){
+    if(e&&e.code==="na"){delete BEL[CUR];saveLocal();$("mod").hidden=true;render()}else $("mm").textContent=errMsg(e);
+  }
+};
+// ===== Filter & render =====
+function rows(){const q=F.q.toLowerCase();return DATA.filter(d=>(!F.sektor||d.sektor===F.sektor)&&(!F.kota||d.kota===F.kota)&&(!F.kec||d.kec===F.kec)&&(!F.tgl||d.tgl===F.tgl)&&(!F.y||d.tgl.slice(0,4)===F.y)&&(!F.m||d.tgl.slice(5,7)===F.m)&&(!F.d||d.tgl.slice(8,10)===F.d)&&(!q||[d.customer,d.instansi,d.alamat,d.kel].join(" ").toLowerCase().includes(q)))}
+function opts(id,label,k){const s=$(id);s.innerHTML=`<option value="">${label}: semua</option>`+uniq(k).map(v=>`<option${F[k]===v?" selected":""}>${esc(v)}</option>`).join("")}
+function dateOpts(){
+  const ys=[...new Set(DATA.map(d=>d.tgl.slice(0,4)))].sort().reverse();
+  const b1=DATA.filter(d=>!F.y||d.tgl.slice(0,4)===F.y),ms=[...new Set(b1.map(d=>d.tgl.slice(5,7)))].sort();
+  const b2=b1.filter(d=>!F.m||d.tgl.slice(5,7)===F.m),ds=[...new Set(b2.map(d=>d.tgl.slice(8,10)))].sort();
+  $("fy").innerHTML='<option value="">Tahun: semua</option>'+ys.map(v=>`<option${F.y===v?" selected":""}>${v}</option>`).join("");
+  $("fmo").innerHTML='<option value="">Bulan: semua</option>'+ms.map(v=>`<option value="${v}"${F.m===v?" selected":""}>${BULAN[+v-1]}</option>`).join("");
+  $("fd").innerHTML='<option value="">Tanggal: semua</option>'+ds.map(v=>`<option value="${v}"${F.d===v?" selected":""}>${+v}</option>`).join("");
+}
+function chart(id,k,r){
+  const m={};r.forEach(d=>{const v=d[k]||"(kosong)";m[v]=(m[v]||0)+1});
+  const e=Object.entries(m).sort((a,b)=>k==="tgl"?a[0].localeCompare(b[0]):b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));
+  $(id).innerHTML=e.length?e.map(([n,c])=>`<div class="bar${F[k]===n?" sel":""}" data-k="${k}" data-v="${esc(n)}"><span class="n" title="${esc(n)}">${esc(k==="tgl"?fmt(n):n)}</span><span class="trk"><span class="fill" style="display:block;width:${c/mx*100}%"></span></span><span class="c">${c}</span></div>`).join(""):'<div class="empty">Tidak ada data</div>';
+}
+function render(){
+  dateOpts();opts("fs","Sektor","sektor");opts("fk","Kota/Kab","kota");
+  const r=rows(),bl=r.filter(d=>BEL[d.id]),tot=bl.reduce((a,d)=>a+(BEL[d.id].nominal||0),0);
+  $("sub").textContent=`${DATA.length} kunjungan • ${SM||"sumber: Google Sheets “Marketing AZKO”"}`;
+  $("kpis").innerHTML=[["Total kunjungan",r.length],["Kecamatan terjangkau",new Set(r.map(d=>d.kec).filter(Boolean)).size],["Visit sudah belanja",bl.length+" / "+r.length],["Total belanja",idr(tot)]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  chart("c1","sektor",r);chart("c3","kota",r);chart("c4","kec",r);chart("c5","tgl",r);
+  $("cnt").textContent=`(${r.length})`;
+  $("tb").innerHTML=r.length?r.map(d=>{const b=BEL[d.id];return `<tr><td>${esc(fmt(d.tgl))}</td><td>${esc(d.instansi)}</td><td>${esc(d.customer)}</td><td><span class="tag">${esc(d.sektor)}</span></td><td>${esc(d.kota)}</td><td>${esc(d.kec)}${d.kel?" / "+esc(d.kel):""}</td><td>${esc(d.alamat)}</td><td>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Lihat</a>`:""}</td><td>${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)} • Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</td></tr>`}).join(""):'<tr><td colspan="9" class="empty">Tidak ada data yang cocok.</td></tr>';
+  wa();
+}
+// ===== Laporan WA =====
+let WD="",DIRTY=false;
+function wa(){
+  const ds=[...new Set(DATA.map(d=>d.tgl))].sort().reverse();
+  if(!ds.includes(WD)&&WD!=="ALL")WD=ds[0]||"";
+  $("wd").innerHTML=ds.map(t=>`<option value="${t}"${WD===t?" selected":""}>${hari(t)}</option>`).join("")+`<option value="ALL"${WD==="ALL"?" selected":""}>Semua tanggal (rekap)</option>`;
+  const L=WD==="ALL"?DATA:DATA.filter(d=>d.tgl===WD);
+  if(!L.length){$("wt").value="Belum ada data kunjungan.";return}
+  const kec=[...new Set(L.map(d=>d.kec).filter(Boolean))],bl=L.filter(d=>BEL[d.id]),tot=bl.reduce((a,d)=>a+(BEL[d.id].nominal||0),0);
+  let t="*LAPORAN VISIT HARIAN - MARKETING AZKO*\n📅 "+(WD==="ALL"?"Rekap semua tanggal":hari(WD))+"\n\n";
+  t+="*Ringkasan*\n• Total visit: "+L.length+" instansi\n• Wilayah: "+(kec.join(", ")||"-")+"\n• Visit dengan belanja: "+bl.length+" | Total belanja: "+idr(tot)+"\n\n*Rincian Kunjungan*\n";
+  L.slice().sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach((d,i)=>{
+    const b=BEL[d.id];
+    t+=(i+1)+". *"+(d.instansi||"-")+"*"+(WD==="ALL"?" ("+fmt(d.tgl)+")":"")+"\n   Sektor: "+(d.sektor||"-")+"\n   PIC: "+(d.customer||"-")+"\n   Lokasi: "+(d.alamat||"-")+(d.kel?", Kel. "+d.kel:"")+(d.kec?", Kec. "+d.kec:"")+", "+(d.kota||"-")+"\n"+(b?"   🛒 Belanja ("+(b.tglb?fmt(b.tglb):"-")+"): "+idr(b.nominal)+" | Receipt: "+b.receipt+" | PIC Buddy: "+b.buddy+"\n":"");
+  });
+  t+="\nBukti foto canvasing/survey sudah diunggah di form.\nTerima kasih 🙏";
+  if(!DIRTY)$("wt").value=t;
+}
+// ===== Sinkron dari Google Sheets (hasil GForm) =====
+function fromRows(R){
+  const H=R[0].map(h=>String(h).trim()),ix=n=>H.findIndex(h=>h===n);
+  const first=(row,pre)=>{for(let i=0;i<H.length;i++)if(H[i].startsWith(pre)&&row[i]&&String(row[i]).trim())return String(row[i]).trim();return""};
+  const g=(row,n)=>{const i=ix(n);return i>=0?String(row[i]||"").trim():""};
+  const out=R.slice(1).filter(r=>r.some(x=>x&&String(x).trim())).map(r=>{const ts=g(r,"Timestamp");return{id:"V"+ts.replace(/\D/g,""),tgl:nd(g(r,"Tanggal Kunjungan / Visit")||ts),sektor:g(r,"Jenis Sektor Instansi"),member:g(r,"Sudah Member atau belum"),kota:g(r,"Kota / Kabupaten"),kec:first(r,"Pilih Kecamatan"),kel:first(r,"Kelurahan dalam"),customer:g(r,"Nama Customer"),instansi:g(r,"Nama Instansi/perusahaan")||g(r,"Nama Intansi"),alamat:g(r,"Alamat Intansi")||g(r,"Alamat"),foto:g(r,"Foto Bukti Canvasing / Survey")}}).filter(d=>d.id&&d.id.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(d.tgl));
+  if(!out.length)throw {code:"empty"};
+  DATA=out;render();
+}
+async function sync(){
+  SM="menyinkronkan data…";render();
+  try{fromRows(await gv("'Form Responses 1'!A1:DT1000"));SM="tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
+  catch(e){SM=errMsg(e)}
+  try{await loadBelanja()}catch(e){}
+  render();
+}
+// ===== Event =====
+$("th").innerHTML=["Tanggal","Instansi","Customer","Sektor","Kota/Kab","Kecamatan / Kelurahan","Alamat","Bukti","Belanja"].map(h=>`<th>${h}</th>`).join("");
+const bind=(id,k)=>$(id).onchange=e=>{F[k]=e.target.value;if(k==="y"){F.m="";F.d=""}if(k==="m")F.d="";F.tgl="";render()};
+bind("fy","y");bind("fmo","m");bind("fd","d");bind("fs","sektor");bind("fk","kota");
+$("q").oninput=e=>{F.q=e.target.value;render()};
+$("rst").onclick=()=>{Object.keys(F).forEach(k=>F[k]="");$("q").value="";render()};
+document.addEventListener("click",e=>{
+  const bb=e.target.closest("[data-bel]");if(bb){openMod(bb.dataset.bel);return}
+  const b=e.target.closest(".bar");if(!b)return;const k=b.dataset.k,v=b.dataset.v;F[k]=F[k]===v?"":v;if(k==="tgl"){F.y=F.m=F.d=""}render();
 });
-$("refreshData").addEventListener("click",loadSheetData);
-loadSheetData();
-setInterval(loadSheetData,60000);
+$("wd").onchange=e=>{WD=e.target.value;DIRTY=false;wa()};
+$("wt").oninput=()=>{DIRTY=true};
+$("wopen").onclick=()=>{wa();$("wmod").hidden=false};
+$("wclose").onclick=()=>{$("wmod").hidden=true};
+$("wmod").onclick=e=>{if(e.target.id==="wmod")$("wmod").hidden=true};
+$("wedit").onclick=()=>{const t=$("wt"),on=t.readOnly;t.readOnly=!on;$("wedit").textContent=on?"✔ Selesai edit":"✏️ Edit";if(on)t.focus()};
+$("wcopy").onclick=async()=>{const t=$("wt");t.select();try{await navigator.clipboard.writeText(t.value);$("wmsg").textContent="Tersalin ✓"}catch(e){document.execCommand&&document.execCommand("copy");$("wmsg").textContent="Tersalin (jika gagal, salin manual)"}setTimeout(()=>$("wmsg").textContent="",2500)};
+$("wsend").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent($("wt").value),"_blank","noopener");
+render();
+sync();
 </script>
 </body>
 </html>
