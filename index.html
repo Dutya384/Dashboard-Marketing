@@ -68,6 +68,18 @@ a{color:var(--ac)}
 .vc .vh b{font-size:15px;line-height:1.3}
 .vc .vl{font-size:13px}
 .vc .vb{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--bd)}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.nc{background:var(--bg);border:1px solid var(--bd);border-top:4px solid var(--wr);border-radius:12px;padding:12px 14px}
+.nc.none{border-top-color:var(--mu)}
+.nc .nh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.nc .nh b{font-size:15px}
+.cnt{background:var(--ac);color:#fff;border-radius:99px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;padding:0 7px}
+.nc.none .cnt{background:var(--mu)}
+.ni{padding:8px 0;border-top:1px dashed var(--bd);font-size:14px}
+.ni:first-of-type{border-top:0}
+.nsec{font-size:13px;color:var(--mu);margin:16px 0 8px;font-weight:600}
+table.nt{min-width:0}
+.nt td,.nt th{white-space:normal}
 a.btn{text-decoration:none;display:inline-block;color:#fff}
 .hbtn{display:flex;gap:8px;align-items:center;margin-left:auto}
 .brand{min-width:0}
@@ -114,6 +126,10 @@ a.btn{text-decoration:none;display:inline-block;color:#fff}
   <div class="cards" id="cards" hidden></div>
   <div class="foot"><div class="note">Klik batang pada grafik untuk memfilter. Tombol 🛒 Belanja di kolom kanan mencatat tanggal belanja, nominal, no. receipt, dan PIC Buddy ke tab “Data Belanja” di Google Sheet. Nomor HP tidak ditampilkan demi privasi.</div></div>
 </div>
+<div class="card" style="margin-top:16px">
+  <div class="lh"><h2 style="margin:0">Follow-up kebutuhan <span class="sub" id="ncnt"></span></h2></div>
+  <div id="needs"></div>
+</div>
 </div>
 <div class="mod" id="wmod" hidden><div class="card mbox wide wa">
 <h2>Laporan harian WhatsApp</h2>
@@ -137,7 +153,7 @@ let DATA=[
 {id:"V06122026124609",tgl:"2026-12-06",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Tawang",kel:"Kahuripan",customer:"Nabil",instansi:"SMK N 2 Tasikmalaya",alamat:"JL Noenoeng tisna saputra",fu:"tidak ada",keb:"",alasan:"Dana belum cair",foto:"https://drive.google.com/open?id=1L6BxCE9oYR82sNXNfSGnxHZwLZq92cFP"}
 ];
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const F={kel:"",sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
+const F={fu:"",kel:"",sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const idr=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
@@ -201,7 +217,8 @@ $("md").onclick=async()=>{
   }
 };
 // ===== Filter & render =====
-function rows(){const q=F.q.toLowerCase();return DATA.filter(d=>(!F.sektor||d.sektor===F.sektor)&&(!F.kota||d.kota===F.kota)&&(!F.kel||d.kel===F.kel)&&(!F.kec||d.kec===F.kec)&&(!F.tgl||d.tgl===F.tgl)&&(!F.y||d.tgl.slice(0,4)===F.y)&&(!F.m||d.tgl.slice(5,7)===F.m)&&(!F.d||d.tgl.slice(8,10)===F.d)&&(!q||[d.customer,d.instansi,d.alamat,d.kel].join(" ").toLowerCase().includes(q)))}
+const mt=(d,k)=>!F[k]||(F[k]==="(kosong)"?!d[k]:d[k]===F[k]);
+function rows(){const q=F.q.toLowerCase();return DATA.filter(d=>mt(d,"sektor")&&mt(d,"kota")&&mt(d,"kel")&&mt(d,"kec")&&mt(d,"fu")&&(!F.tgl||d.tgl===F.tgl)&&(!F.y||d.tgl.slice(0,4)===F.y)&&(!F.m||d.tgl.slice(5,7)===F.m)&&(!F.d||d.tgl.slice(8,10)===F.d)&&(!q||[d.customer,d.instansi,d.alamat,d.kel].join(" ").toLowerCase().includes(q)))}
 function opts(id,label,k){const s=$(id);s.innerHTML=`<option value="">${label}: semua</option>`+uniq(k).map(v=>`<option${F[k]===v?" selected":""}>${esc(v)}</option>`).join("")}
 function dateOpts(){
   const ys=[...new Set(DATA.map(d=>d.tgl.slice(0,4)))].sort().reverse();
@@ -224,10 +241,17 @@ function render(){
   chart("c1","sektor",r);chart("c3","kota",r);chart("c4","kec",r);chart("c6","kel",r);chart("c7","fu",r);chart("c5","tgl",r);
   $("cnt").textContent=`(${r.length})`;
   $("tb").innerHTML=r.length?r.map(d=>{const b=BEL[d.id];return `<tr><td>${esc(fmt(d.tgl))}</td><td>${esc(d.instansi)}</td><td>${esc(d.customer)}</td><td><span class="tag">${esc(d.sektor)}</span></td><td>${esc(d.kota)}</td><td>${esc(d.kec)}${d.kel?" / "+esc(d.kel):""}</td><td>${esc(d.alamat)}</td><td>${d.fu?`<span class="tag ${/^ada/i.test(d.fu)?"ok":"no"}">${esc(d.fu)}</span>`:""}${(d.keb||d.alasan)?`<div class="sub">${esc(d.keb||d.alasan)}</div>`:""}</td><td>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Lihat</a>`:""}</td><td>${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)} • Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</td></tr>`}).join(""):'<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>';
-  $("cards").innerHTML=cardsHtml(r);
+  $("cards").innerHTML=cardsHtml(r);$("needs").innerHTML=needsHtml(r);
   wa();
 }
 // ===== Laporan WA =====
+function needsHtml(r){
+  const L=r.filter(d=>/^ada/i.test(d.fu)).sort((a,b)=>(!!BEL[a.id]-!!BEL[b.id])||a.tgl.localeCompare(b.tgl));
+  const done=L.filter(d=>BEL[d.id]).length;
+  $("ncnt").textContent=`(${L.length-done} belum belanja • ${done} sudah belanja)`;
+  if(!L.length)return '<div class="empty">Belum ada kebutuhan follow-up pada filter ini.</div>';
+  return `<div class="tw"><table class="nt"><thead><tr><th style="width:48px">No</th><th>Nama instansi</th><th>Barang yang dibutuhkan</th><th>Status</th></tr></thead><tbody>${L.map((d,i)=>{const b=BEL[d.id];return `<tr><td>${i+1}</td><td><b>${esc(d.instansi||"-")}</b></td><td>${d.keb?esc(d.keb):'<span class="sub">(belum diisi)</span>'}</td><td>${b?`<span class="tag ok">✓ Sudah belanja</span><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}${idr(b.nominal)}</div>`:'<span class="tag no">Belum belanja</span>'}</td></tr>`}).join("")}</tbody></table></div><div class="note">Status berubah otomatis menjadi “Sudah belanja” setelah belanja dicatat lewat tombol 🛒 Belanja di Daftar kunjungan.</div>`;
+}
 let VIEW="table";try{VIEW=localStorage.getItem("azko_view")||"table"}catch(e){}
 function setView(v){VIEW=v;try{localStorage.setItem("azko_view",v)}catch(e){}$("tw").hidden=v!=="table";$("cards").hidden=v!=="cards";$("vt").className=v==="table"?"on":"";$("vc").className=v==="cards"?"on":""}
 function cardsHtml(r){return r.length?r.map(d=>{const b=BEL[d.id];return `<div class="vc${b?" paid":""}"><div class="vh"><b>${esc(d.instansi||"-")}</b><span class="tag">${esc(d.sektor)}</span></div><div class="sub">📅 ${esc(fmt(d.tgl))} • 👤 ${esc(d.customer||"-")}</div><div class="vl">📍 ${esc(d.alamat)}${d.kel?", Kel. "+esc(d.kel):""}${d.kec?", Kec. "+esc(d.kec):""}${d.kota?", "+esc(d.kota):""}</div>${d.fu?`<div class="vl"><span class="tag ${/^ada/i.test(d.fu)?"ok":"no"}">Follow-up: ${esc(d.fu)}</span>${(d.keb||d.alasan)?` <span class="sub">${esc(d.keb||d.alasan)}</span>`:""}</div>`:""}<div class="vb"><div>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Bukti foto</a>`:`<span class="sub">Tanpa bukti</span>`}</div><div style="text-align:right">${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)}<br>Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</div></div></div>`}).join(""):'<div class="empty">Tidak ada data yang cocok.</div>'}
@@ -253,7 +277,7 @@ function fromRows(R){
   const H=R[0].map(h=>String(h).trim()),ix=n=>H.findIndex(h=>h===n);
   const first=(row,pre)=>{for(let i=0;i<H.length;i++)if(H[i].startsWith(pre)&&row[i]&&String(row[i]).trim())return String(row[i]).trim();return""};
   const g=(row,n)=>{const i=ix(n);return i>=0?String(row[i]||"").trim():""};
-  const out=R.slice(1).filter(r=>r.some(x=>x&&String(x).trim())).map(r=>{const ts=String(r[0]||"").trim();return{id:"V"+ts.replace(/\D/g,""),tgl:nd(g(r,"Tanggal Kunjungan / Visit")||ts),sektor:g(r,"Jenis Sektor Instansi"),member:g(r,"Sudah Member atau belum"),kota:g(r,"Kota / Kabupaten"),kec:first(r,"Pilih Kecamatan")||first(r,"Kecamatan di Kab"),kel:first(r,"Kelurahan dalam"),customer:g(r,"Nama Customer"),instansi:g(r,"Nama Instansi/perusahaan")||g(r,"Nama Intansi"),alamat:g(r,"Alamat Intansi")||g(r,"Alamat"),foto:g(r,"Foto Bukti Canvasing / Survey"),fu:g(r,"Adakah Kebutuhan / hal yang perlu di FU"),keb:g(r,"Kebutuhan berupa apa?"),alasan:g(r,"Jelaskan alasan tidak ada kebutuhan")}}).filter(d=>d.id&&d.id.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(d.tgl));
+  const out=R.slice(1).filter(r=>r.some(x=>x&&String(x).trim())).map(r=>{const ts=String(r[0]||"").trim();return{id:"V"+ts.replace(/\D/g,""),tgl:nd(g(r,"Tanggal Kunjungan / Visit")||ts),sektor:g(r,"Jenis Sektor Instansi"),member:g(r,"Sudah Member atau belum"),kota:g(r,"Kota / Kabupaten"),kec:first(r,"Pilih Kecamatan")||first(r,"Kecamatan di Kab"),kel:first(r,"Kelurahan dalam"),customer:g(r,"Nama Customer"),instansi:g(r,"Nama Instansi/perusahaan")||g(r,"Nama Intansi"),alamat:g(r,"Alamat Intansi")||g(r,"Alamat"),foto:g(r,"Foto Bukti Canvasing / Survey"),fu:g(r,"Adakah Kebutuhan / hal yang perlu di FU").toLowerCase(),keb:g(r,"Kebutuhan berupa apa?"),alasan:g(r,"Jelaskan alasan tidak ada kebutuhan")}}).filter(d=>d.id&&d.id.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(d.tgl));
   if(!out.length)throw {code:"empty"};
   DATA=out;render();
 }
