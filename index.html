@@ -51,6 +51,23 @@ th{color:var(--mu);font-weight:600;cursor:pointer;user-select:none}
 .tag.ok{background:rgba(18,161,122,.14);color:var(--ac2)}
 .tag.no{background:rgba(224,138,29,.15);color:var(--wr)}
 a{color:var(--ac)}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
+.foot .note{margin:0}
+.sheetbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background:var(--card);border:1px solid var(--bd)}
+.sheetbtn:hover{border-color:var(--ac2)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{background:var(--card);color:var(--mu);border:0;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cards[hidden]{display:none}
+.vc{background:var(--bg);border:1px solid var(--bd);border-top:4px solid var(--ac);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:transform .12s,box-shadow .12s}
+.vc:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.vc.paid{border-top-color:var(--ac2)}
+.vc .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.vc .vh b{font-size:15px;line-height:1.3}
+.vc .vl{font-size:13px}
+.vc .vb{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--bd)}
 a.btn{text-decoration:none;display:inline-block;color:#fff}
 .hbtn{display:flex;gap:8px;align-items:center;margin-left:auto}
 .brand{min-width:0}
@@ -92,9 +109,10 @@ a.btn{text-decoration:none;display:inline-block;color:#fff}
 </div>
 <div class="card wa-bar"><div><h2 style="margin:0">Laporan harian WhatsApp</h2><div class="sub">Rangkuman visit per hari, siap disalin atau diedit</div></div><button class="btn wab" id="wopen">📋 Lihat laporan</button></div>
 <div class="card">
-  <h2>Daftar kunjungan <span class="sub" id="cnt"></span></h2>
-  <div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="note">Klik batang pada grafik untuk memfilter. Tombol 🛒 Belanja di kolom kanan mencatat tanggal belanja, nominal, no. receipt, dan PIC Buddy ke tab “Data Belanja” di Google Sheet. Nomor HP tidak ditampilkan demi privasi.</div>
+  <div class="lh"><h2 style="margin:0">Daftar kunjungan <span class="sub" id="cnt"></span></h2><div class="seg"><button data-view="table" id="vt">☰ Tabel</button><button data-view="cards" id="vc">▦ Kartu</button></div></div>
+  <div class="tw" id="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="cards" id="cards" hidden></div>
+  <div class="foot"><div class="note">Klik batang pada grafik untuk memfilter. Tombol 🛒 Belanja di kolom kanan mencatat tanggal belanja, nominal, no. receipt, dan PIC Buddy ke tab “Data Belanja” di Google Sheet. Nomor HP tidak ditampilkan demi privasi.</div></div>
 </div>
 </div>
 <div class="mod" id="wmod" hidden><div class="card mbox wide wa">
@@ -206,9 +224,13 @@ function render(){
   chart("c1","sektor",r);chart("c3","kota",r);chart("c4","kec",r);chart("c6","kel",r);chart("c7","fu",r);chart("c5","tgl",r);
   $("cnt").textContent=`(${r.length})`;
   $("tb").innerHTML=r.length?r.map(d=>{const b=BEL[d.id];return `<tr><td>${esc(fmt(d.tgl))}</td><td>${esc(d.instansi)}</td><td>${esc(d.customer)}</td><td><span class="tag">${esc(d.sektor)}</span></td><td>${esc(d.kota)}</td><td>${esc(d.kec)}${d.kel?" / "+esc(d.kel):""}</td><td>${esc(d.alamat)}</td><td>${d.fu?`<span class="tag ${/^ada/i.test(d.fu)?"ok":"no"}">${esc(d.fu)}</span>`:""}${(d.keb||d.alasan)?`<div class="sub">${esc(d.keb||d.alasan)}</div>`:""}</td><td>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Lihat</a>`:""}</td><td>${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)} • Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</td></tr>`}).join(""):'<tr><td colspan="11" class="empty">Tidak ada data yang cocok.</td></tr>';
+  $("cards").innerHTML=cardsHtml(r);
   wa();
 }
 // ===== Laporan WA =====
+let VIEW="table";try{VIEW=localStorage.getItem("azko_view")||"table"}catch(e){}
+function setView(v){VIEW=v;try{localStorage.setItem("azko_view",v)}catch(e){}$("tw").hidden=v!=="table";$("cards").hidden=v!=="cards";$("vt").className=v==="table"?"on":"";$("vc").className=v==="cards"?"on":""}
+function cardsHtml(r){return r.length?r.map(d=>{const b=BEL[d.id];return `<div class="vc${b?" paid":""}"><div class="vh"><b>${esc(d.instansi||"-")}</b><span class="tag">${esc(d.sektor)}</span></div><div class="sub">📅 ${esc(fmt(d.tgl))} • 👤 ${esc(d.customer||"-")}</div><div class="vl">📍 ${esc(d.alamat)}${d.kel?", Kel. "+esc(d.kel):""}${d.kec?", Kec. "+esc(d.kec):""}${d.kota?", "+esc(d.kota):""}</div>${d.fu?`<div class="vl"><span class="tag ${/^ada/i.test(d.fu)?"ok":"no"}">Follow-up: ${esc(d.fu)}</span>${(d.keb||d.alasan)?` <span class="sub">${esc(d.keb||d.alasan)}</span>`:""}</div>`:""}<div class="vb"><div>${/^https:\/\//.test(d.foto||"")?`<a href="${esc(d.foto)}" target="_blank" rel="noopener">Bukti foto</a>`:`<span class="sub">Tanpa bukti</span>`}</div><div style="text-align:right">${b?`<button class="btn sm done" data-bel="${esc(d.id)}">✓ ${idr(b.nominal)}</button><div class="sub">${b.tglb?esc(fmt(b.tglb))+" • ":""}No. ${esc(b.receipt)}<br>Buddy: ${esc(b.buddy)}</div>`:`<button class="btn sm" data-bel="${esc(d.id)}">🛒 Belanja</button>`}</div></div></div>`}).join(""):'<div class="empty">Tidak ada data yang cocok.</div>'}
 let WD="",DIRTY=false;
 function wa(){
   const ds=[...new Set(DATA.map(d=>d.tgl))].sort().reverse();
@@ -216,9 +238,9 @@ function wa(){
   $("wd").innerHTML=ds.map(t=>`<option value="${t}"${WD===t?" selected":""}>${hari(t)}</option>`).join("")+`<option value="ALL"${WD==="ALL"?" selected":""}>Semua tanggal (rekap)</option>`;
   const L=WD==="ALL"?DATA:DATA.filter(d=>d.tgl===WD);
   if(!L.length){$("wt").value="Belum ada data kunjungan.";return}
-  const kec=[...new Set(L.map(d=>d.kec).filter(Boolean))],bl=L.filter(d=>BEL[d.id]),tot=bl.reduce((a,d)=>a+(BEL[d.id].nominal||0),0);
-  let t="*LAPORAN VISIT HARIAN - MARKETING AZKO*\n📅 "+(WD==="ALL"?"Rekap semua tanggal":hari(WD))+"\n\n";
-  t+="*Ringkasan*\n• Total visit: "+L.length+" instansi\n• Wilayah: "+(kec.join(", ")||"-")+"\n• Visit dengan belanja: "+bl.length+" | Total belanja: "+idr(tot)+"\n\n*Rincian Kunjungan*\n";
+  const kec=[...new Set(L.map(d=>d.kec).filter(Boolean))],kt=[...new Set(L.map(d=>String(d.kota||"").replace(/^(Kota|Kabupaten|Kab\.?)\s+/i,"")).filter(Boolean))],bl=L.filter(d=>BEL[d.id]),tot=bl.reduce((a,d)=>a+(BEL[d.id].nominal||0),0);
+  let t="*LAPORAN VISIT MARKETING AZKO*\n📅 "+(WD==="ALL"?"Rekap semua tanggal":hari(WD))+"\n\n";
+  t+="*Ringkasan*\n• Total visit: "+L.length+" instansi\n• Wilayah: "+(kec.join(", ")||"-")+"\n• Kota: "+(kt.join(", ")||"-")+(bl.length?"\n• Visit dengan belanja: "+bl.length+" | Total belanja: "+idr(tot):"")+"\n\n*Rincian Kunjungan*\n";
   L.slice().sort((a,b)=>a.tgl.localeCompare(b.tgl)).forEach((d,i)=>{
     const b=BEL[d.id];
     t+=(i+1)+". *"+(d.instansi||"-")+"*"+(WD==="ALL"?" ("+fmt(d.tgl)+")":"")+"\n   Sektor: "+(d.sektor||"-")+"\n   PIC: "+(d.customer||"-")+"\n   Follow-up: "+(d.fu?d.fu+((d.keb||d.alasan)?" - "+(d.keb||d.alasan):""):"-")+"\n   Lokasi: "+(d.alamat||"-")+(d.kel?", Kel. "+d.kel:"")+(d.kec?", Kec. "+d.kec:"")+", "+(d.kota||"-")+"\n"+(b?"   🛒 Belanja ("+(b.tglb?fmt(b.tglb):"-")+"): "+idr(b.nominal)+" | Receipt: "+b.receipt+" | PIC Buddy: "+b.buddy+"\n":"");
@@ -252,6 +274,8 @@ document.addEventListener("click",e=>{
   const bb=e.target.closest("[data-bel]");if(bb){openMod(bb.dataset.bel);return}
   const b=e.target.closest(".bar");if(!b)return;const k=b.dataset.k,v=b.dataset.v;F[k]=F[k]===v?"":v;if(k==="tgl"){F.y=F.m=F.d=""}render();
 });
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+setView(VIEW);
 $("wd").onchange=e=>{WD=e.target.value;DIRTY=false;wa()};
 $("wt").oninput=()=>{DIRTY=true};
 $("wopen").onclick=()=>{wa();$("wmod").hidden=false};
