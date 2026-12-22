@@ -149,8 +149,7 @@ a.btn{text-decoration:none;display:inline-block;color:#fff}
 const SID="10NZXM05lRy-7sFILvS1wH0-e1sfiRjKeKEYMCIx2Kro";
 // Snapshot data dari Google Sheets "Marketing AZKO" (Form Responses 1)
 let DATA=[
-{id:"V05122026213900",tgl:"2026-12-05",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Kawalu",kel:"Karsamenak",customer:"Ibu noneng",instansi:"Universitas STIA",alamat:"Jl perintis kemerdekaan",fu:"ada",keb:"Lemari Arsip",alasan:"",foto:"https://drive.google.com/open?id=1QlmJRiL4o0VxWOOxLrCQ6z7IUSp_I5FQ"},
-{id:"V06122026124609",tgl:"2026-12-06",sektor:"Pendidikan",member:"Sudah",kota:"Kota Tasikmalaya",kec:"Tawang",kel:"Kahuripan",customer:"Nabil",instansi:"SMK N 2 Tasikmalaya",alamat:"JL Noenoeng tisna saputra",fu:"tidak ada",keb:"",alasan:"Dana belum cair",foto:"https://drive.google.com/open?id=1L6BxCE9oYR82sNXNfSGnxHZwLZq92cFP"}
+{id:"V22122026135620",tgl:"2026-12-22",sektor:"Lembaga Keuangan",kota:"Kota Tasikmalaya",kec:"Cihideung",kel:"Yudanagara",customer:"Bp gugun",instansi:"Bank BSN",alamat:"Jl yudanegara",fu:"",keb:"",alasan:"",foto:"https://drive.google.com/open?id=1j3y9TOI540D9wsSQOb2sYmymFE9aLXlM"}
 ];
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const F={fu:"",kel:"",sektor:"",member:"",kota:"",kec:"",y:"",m:"",d:"",tgl:"",q:""};
@@ -174,8 +173,9 @@ function errMsg(e){const c=e&&e.code;return c==="na"?"Sheet belum terhubung; men
   :(c==="needs_reauth"||c==="server_not_connected"||c==="selection_required")?"Hubungkan konektor Google Sheets di Pengaturan > Konektor."
   :(c==="not_in_manifest"||c==="approval_required"||c==="blocked_by_policy")?"Akses ke Google Sheets belum diizinkan."
   :"Gagal terhubung ke Google Sheets."}
-async function loadBelanja(){
-  const V=await gv(BS+"!A1:K1000"),o={};BROW={};BLANK=[];LAST=1;
+async function loadBelanja(){parseBelanja(await gv(BS+"!A1:K1000"))}
+function parseBelanja(V){
+  const o={};BROW={};BLANK=[];LAST=1;
   V.forEach((r,i)=>{if(i===0)return;const n=i+1;if(!r||!r[0]){BLANK.push(n);return}LAST=n;o[r[0]]={tglb:nd(r[6]),nominal:Number(String(r[7]||"").replace(/[^\d]/g,""))||0,receipt:String(r[8]||""),buddy:String(r[9]||"")};BROW[r[0]]=n});
   BLANK=BLANK.filter(x=>x<LAST);BEL=o;BLOADED=true;
 }
@@ -281,11 +281,24 @@ function fromRows(R){
   if(!out.length)throw {code:"empty"};
   DATA=out;render();
 }
+function parseCSV(t){const R=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";R.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);R.push(r)}return R}
+async function pubRows(sheet){
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheet)}`);
+  if(!r.ok)throw {code:"pub"};const t=await r.text();
+  if(/^\s*<(!doctype|html)/i.test(t))throw {code:"pub"};return parseCSV(t);
+}
 async function sync(){
   SM="menyinkronkan data…";render();
-  try{fromRows(await gv("'Form Responses 1'!A1:EZ1000"));SM="tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
-  catch(e){SM=errMsg(e)}
-  try{await loadBelanja()}catch(e){}
+  const jam=()=>new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  try{
+    fromRows(await gv("'Form Responses 1'!A1:EZ1000"));SM="tersinkron "+jam();
+    try{await loadBelanja()}catch(e){}
+  }catch(e){
+    try{ // cadangan: baca langsung dari link Google Sheet (perlu akses "siapa saja yang memiliki link")
+      fromRows(await pubRows("Form Responses 1"));SM="tersinkron dari Google Sheet "+jam();
+      try{parseBelanja(await pubRows("Data Belanja"));let L={};try{L=JSON.parse(localStorage.getItem("azko_bel")||"{}")}catch(x){}BEL=Object.assign({},L,BEL)}catch(x){}
+    }catch(e2){SM=(e&&e.code==="na")?"Sheet tidak bisa dibaca. Pastikan akses sheet “siapa saja yang memiliki link”.":errMsg(e)}
+  }
   render();
 }
 // ===== Event =====
